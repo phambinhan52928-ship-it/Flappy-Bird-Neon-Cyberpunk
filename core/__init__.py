@@ -1,0 +1,1 @@
+"""Core game loop, persistence, and state definitions."""
