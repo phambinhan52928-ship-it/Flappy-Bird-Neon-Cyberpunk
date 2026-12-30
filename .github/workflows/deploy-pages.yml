@@ -32,7 +32,7 @@ jobs:
         run: python -m pip install pygbag==0.9.3
 
       - name: Build Web artifact
-        run: python -m pygbag --build "$GITHUB_WORKSPACE" --template "$GITHUB_WORKSPACE/build/web-cache/27613e24ba16d44f2a5c88150c6d64e5.tmpl"
+        run: python -m pygbag --build "$GITHUB_WORKSPACE"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
