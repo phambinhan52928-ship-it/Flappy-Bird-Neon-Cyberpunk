@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 import random
 import sys
-from asyncio import sleep
 from pathlib import Path
 from typing import Any
 
@@ -34,9 +33,12 @@ LOGGER = logging.getLogger(__name__)
 class Game:
     def __init__(self, save_path: str | Path | None = None) -> None:
         pygame.init()
+        display_flags = (
+            0 if sys.platform == "emscripten" else pygame.RESIZABLE
+        )
         self.display = pygame.display.set_mode(
             (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT),
-            pygame.RESIZABLE,
+            display_flags,
         )
         self.screen = pygame.Surface(
             (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
@@ -151,15 +153,15 @@ class Game:
             self._write_save_data(migrated_data, retain_on_failure=True)
             self._queue_achievement_notifications(newly_unlocked)
 
-    async def run(self) -> None:
-        while self.running:
-            delta_time = min(self.clock.tick(settings.FPS) / 1000.0, 0.05)
-            self._handle_events()
-            self._update_visuals(delta_time)
-            if self.state == GameState.PLAYING:
-                self._update(delta_time)
-            self._draw()
-            await sleep(0)
+    def step(self) -> None:
+        delta_time = min(self.clock.tick(settings.FPS) / 1000.0, 0.05)
+        self._handle_events()
+        self._update_visuals(delta_time)
+        if self.state == GameState.PLAYING:
+            self._update(delta_time)
+        self._draw()
+
+    def shutdown(self) -> None:
         if sys.platform != "emscripten":
             pygame.quit()
 
@@ -307,7 +309,10 @@ class Game:
                     getattr(event, "h", settings.WINDOW_HEIGHT),
                 )
         try:
-            self.display = pygame.display.set_mode(size, pygame.RESIZABLE)
+            display_flags = (
+                0 if sys.platform == "emscripten" else pygame.RESIZABLE
+            )
+            self.display = pygame.display.set_mode(size, display_flags)
         except pygame.error as error:
             LOGGER.warning("Could not resize display: %s", error)
             return

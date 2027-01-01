@@ -25,7 +25,8 @@ py -3.14 main.py
 ## Chạy Web trên localhost
 
 Pygbag 0.9.3 được dùng để build Web. Runtime Web của template hiện dùng
-CPython 3.12. Python host hiện tại không cần đổi.
+CPython 3.12. Trên Windows, Python host 3.14 cần bật UTF-8 mode để
+Pygbag 0.9.3 đọc source UTF-8 đúng; Python 3.12 host cũng có thể dùng.
 
 Cài Pygbag host:
 
@@ -36,13 +37,15 @@ py -3 -m pip install pygbag==0.9.3
 Build:
 
 ```powershell
-py -3 -m pygbag --build C:\Flappy_Bird
+$env:PYTHONUTF8='1'
+py -3 -m pygbag --build --template C:\Flappy_Bird\build\web-cache\27613e24ba16d44f2a5c88150c6d64e5.tmpl C:\Flappy_Bird
 ```
 
 Chạy server thử:
 
 ```powershell
-py -3 -m pygbag C:\Flappy_Bird
+$env:PYTHONUTF8='1'
+py -3 -m pygbag --template C:\Flappy_Bird\build\web-cache\27613e24ba16d44f2a5c88150c6d64e5.tmpl C:\Flappy_Bird
 ```
 
 Mở:

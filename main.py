@@ -12,8 +12,19 @@ async def main() -> None:
         format="%(levelname)s: %(message)s",
     )
     game = Game()
-    await game.run()
+    while game.running:
+        game.step()
+        await asyncio.sleep(0)
+    game.shutdown()
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def start() -> None:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        asyncio.run(main())
+    else:
+        asyncio.create_task(main())
+
+
+start()
