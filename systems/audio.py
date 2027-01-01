@@ -15,6 +15,15 @@ import pygame
 LOGGER = logging.getLogger(__name__)
 
 
+def _web_log(message: str) -> None:
+    if sys.platform == "emscripten":
+        import platform as browser_platform
+
+        browser_platform.window.console.log(message)
+    else:
+        print(message, flush=True)
+
+
 class AudioSystem:
     DEFAULT_VOLUME = 0.6
     SAMPLE_RATE = 22050
@@ -27,6 +36,7 @@ class AudioSystem:
     }
 
     def __init__(self, enabled: bool = True, volume: float = DEFAULT_VOLUME) -> None:
+        _web_log("FLAPPY_AUDIO_INIT_BEFORE")
         self.enabled = bool(enabled)
         self.volume = self._normalize_volume(volume)
         self.sounds: dict[str, pygame.mixer.Sound] = {}
@@ -35,6 +45,7 @@ class AudioSystem:
         self._browser_pending = sys.platform == "emscripten"
         if not self._browser_pending:
             self._initialize()
+        _web_log("FLAPPY_AUDIO_INIT_AFTER")
 
     def _initialize(self) -> None:
         if self._initialized:
@@ -112,8 +123,10 @@ class AudioSystem:
         self._apply_volume()
 
     def unlock(self) -> None:
+        _web_log("FLAPPY_AUDIO_UNLOCK_BEFORE")
         if self._browser_pending and not self._initialized:
             self._initialize()
+        _web_log("FLAPPY_AUDIO_UNLOCK_AFTER")
 
     def pause(self) -> None:
         if not self._initialized:

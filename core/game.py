@@ -30,16 +30,34 @@ from ui.menu import Menu
 LOGGER = logging.getLogger(__name__)
 
 
+def _web_log(message: str) -> None:
+    if sys.platform == "emscripten":
+        import platform as browser_platform
+
+        browser_platform.window.console.log(message)
+    else:
+        print(message, flush=True)
+
+
 class Game:
     def __init__(self, save_path: str | Path | None = None) -> None:
-        pygame.init()
+        _web_log("FLAPPY_PYGAME_INIT_BEFORE")
+        if sys.platform == "emscripten":
+            pygame.display.init()
+            pygame.font.init()
+            pygame.event.init()
+        else:
+            pygame.init()
+        _web_log("FLAPPY_PYGAME_INIT_AFTER")
         display_flags = (
             0 if sys.platform == "emscripten" else pygame.RESIZABLE
         )
+        _web_log("FLAPPY_DISPLAY_SET_MODE_BEFORE")
         self.display = pygame.display.set_mode(
             (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT),
             display_flags,
         )
+        _web_log("FLAPPY_DISPLAY_SET_MODE_AFTER")
         self.screen = pygame.Surface(
             (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
         )
@@ -94,10 +112,12 @@ class Game:
             settings_value.copy() if isinstance(settings_value, dict) else {}
         )
         self.show_fps = bool(self.settings_data.get("show_fps", False))
+        _web_log("FLAPPY_AUDIO_SYSTEM_BEFORE")
         self.audio = AudioSystem(
             self.settings_data.get("audio_enabled", True),
             self.settings_data.get("audio_volume", AudioSystem.DEFAULT_VOLUME),
         )
+        _web_log("FLAPPY_AUDIO_SYSTEM_AFTER")
         self.audio_enabled = self.audio.enabled
         self.audio_volume = self.audio.volume
         self._mobile_browser = False
